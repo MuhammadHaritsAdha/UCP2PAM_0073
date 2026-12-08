@@ -1,3 +1,42 @@
 <resources>
     <string name="app_name">TernakKU</string>
+    <string name="login_subtitle">Masuk untuk mengelola katalog hewan</string>
+    <string name="register_title">Daftar Akun TernakKU</string>
+    <string name="label_username">Username</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Register</string>
+    <string name="link_to_register">Belum punya akun? Daftar di sini</string>
+    <string name="link_to_login">Sudah punya akun? Kembali ke Login</string>
+
+    <string name="title_katalog">Katalog TernakKU</string>
+    <string name="search_hint">Cari nama, jenis, atau status…</string>
+    <string name="empty_hewan">Belum ada data hewan.</string>
+    <string name="cd_logout">Logout</string>
+    <string name="cd_add">Tambah Hewan</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Hapus</string>
+    <string name="cd_back">Kembali</string>
+
+    <string name="dialog_delete_title">Hapus Hewan</string>
+    <string name="dialog_delete_confirm">Yakin ingin menghapus %1$s?</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_cancel">Batal</string>
+
+    <string name="title_add_hewan">Tambah Hewan</string>
+    <string name="title_edit_hewan">Edit Hewan</string>
+    <string name="label_nama_hewan">Nama Hewan</string>
+    <string name="label_jenis_hewan">Jenis (mis. Sapi, Kambing)</string>
+    <string name="label_tanggal_lahir">Tanggal Lahir (YYYY-MM-DD, opsional)</string>
+    <string name="label_harga">Harga</string>
+    <string name="label_status">Status:</string>
+    <string name="btn_save">Simpan</string>
+    <string name="btn_update">Update</string>
+
+    <string name="filter_all">Semua (%1$d)</string>
+    <string name="filter_tersedia">Tersedia (%1$d)</string>
+    <string name="filter_terjual">Terjual (%1$d)</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_toggle_password">Lihat Password</string>
 </resources>
