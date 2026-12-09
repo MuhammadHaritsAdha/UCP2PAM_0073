@@ -39,8 +39,8 @@ fun TernakNavGraph(
         composable("home") {
             HomeHewanScreen(
                 hewanViewModel = hewanViewModel,
+                onDetailClick = { id -> navController.navigate("detail/$id") },
                 onAddClick = { navController.navigate("form") },
-                onEditClick = { id -> navController.navigate("form?hewanId=$id") },
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate("login") {
@@ -60,6 +60,18 @@ fun TernakNavGraph(
             FormHewanScreen(
                 hewanId = if (argId == -1) null else argId,
                 hewanViewModel = hewanViewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = "detail/{hewanId}",
+            arguments = listOf(navArgument("hewanId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("hewanId") ?: return@composable
+            DetailHewanScreen(
+                hewanId = id,
+                hewanViewModel = hewanViewModel,
+                onEditClick = { editId -> navController.navigate("form?hewanId=$editId") },
                 onBack = { navController.popBackStack() }
             )
         }
