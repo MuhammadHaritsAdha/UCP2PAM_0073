@@ -11,4 +11,6 @@
     <dimen name="pill_horizontal">10dp</dimen>
     <dimen name="card_corner">16dp</dimen>
     <dimen name="elevation_card">2dp</dimen>
+
+    <dimen name="dropdown_max_height">250dp</dimen>
 </resources>
