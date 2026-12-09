@@ -1,25 +1,28 @@
 package com.example.ternakku.ui.screen
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import com.example.ternakku.R
-import com.example.ternakku.data.model.HewanRequest
-import com.example.ternakku.ui.viewmodel.HewanViewModel
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.material.icons.filled.DateRange
+import com.example.ternakku.R
+import com.example.ternakku.data.model.HewanRequest
+import com.example.ternakku.ui.viewmodel.HewanViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -37,11 +40,50 @@ fun FormHewanScreen(
         state.allHewan.find { it.id == hewanId }
     }
 
+    val jenisOptions = remember {
+        listOf(
+            "Angsa", "Ayam", "Babi", "Bebek (Itik)", "Belut",
+            "Burung Merpati", "Burung Puyuh", "Burung Walet", "Cacing Tanah",
+            "Domba", "Entog", "Ikan Bandeng", "Ikan Gurame", "Ikan Kakap",
+            "Ikan Kerapu", "Ikan Lele", "Ikan Mas", "Ikan Mujair", "Ikan Nila",
+            "Ikan Patin", "Jangkrik", "Kambing", "Kelinci", "Kepiting",
+            "Kerbau", "Kuda", "Lebah Madu", "Lobster", "Maggot",
+            "Sapi", "Udang", "Ulat Hongkong", "Lainnya"
+        )
+    }
+
     var nama by remember(existing) { mutableStateOf(existing?.nama ?: "") }
-    var jenis by remember(existing) { mutableStateOf(existing?.jenis ?: "") }
+    var selectedJenisOption by remember(existing) {
+        mutableStateOf(
+            when {
+                existing == null -> ""
+                existing.jenis in jenisOptions && existing.jenis != "Lainnya" -> existing.jenis
+                else -> "Lainnya"
+            }
+        )
+    }
+    var customJenis by remember(existing) {
+        mutableStateOf(
+            if (existing != null && (existing.jenis !in jenisOptions || existing.jenis == "Lainnya")) {
+                existing.jenis
+            } else ""
+        )
+    }
     var tanggalLahir by remember(existing) { mutableStateOf(existing?.tanggalLahir ?: "") }
     var harga by remember(existing) { mutableStateOf(existing?.harga?.toString() ?: "") }
     var status by remember(existing) { mutableStateOf(existing?.status ?: "tersedia") }
+
+    var showJenisDropdown by remember { mutableStateOf(false) }
+    val jenisInteractionSource = remember { MutableInteractionSource() }
+
+    LaunchedEffect(jenisInteractionSource) {
+        jenisInteractionSource.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Release) {
+                showJenisDropdown = true
+            }
+        }
+    }
+
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState()
     val dateInteractionSource = remember { MutableInteractionSource() }
@@ -53,6 +95,8 @@ fun FormHewanScreen(
             }
         }
     }
+
+    val finalJenis = if (selectedJenisOption == "Lainnya") customJenis.trim() else selectedJenisOption
 
     Scaffold(
         topBar = {
@@ -79,6 +123,7 @@ fun FormHewanScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(dimensionResource(R.dimen.padding_default)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
@@ -86,14 +131,55 @@ fun FormHewanScreen(
                 value = nama,
                 onValueChange = { nama = it },
                 label = { Text(stringResource(R.string.label_nama_hewan)) },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
-                value = jenis,
-                onValueChange = { jenis = it },
-                label = { Text(stringResource(R.string.label_jenis_hewan)) },
-                modifier = Modifier.fillMaxWidth()
-            )
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = selectedJenisOption,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text(stringResource(R.string.label_jenis_hewan)) },
+                    trailingIcon = {
+                        IconButton(onClick = { showJenisDropdown = !showJenisDropdown }) {
+                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                        }
+                    },
+                    interactionSource = jenisInteractionSource,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                DropdownMenu(
+                    expanded = showJenisDropdown,
+                    onDismissRequest = { showJenisDropdown = false },
+                    modifier = Modifier
+                        .heightIn(max = dimensionResource(R.dimen.dropdown_max_height))
+                        .fillMaxWidth(0.85f)
+                ) {
+                    jenisOptions.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = {
+                                selectedJenisOption = option
+                                if (option != "Lainnya") customJenis = ""
+                                showJenisDropdown = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (selectedJenisOption == "Lainnya") {
+                OutlinedTextField(
+                    value = customJenis,
+                    onValueChange = { customJenis = it },
+                    label = { Text(stringResource(R.string.label_jenis_lainnya)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
             OutlinedTextField(
                 value = tanggalLahir,
                 onValueChange = {},
@@ -107,6 +193,7 @@ fun FormHewanScreen(
                 interactionSource = dateInteractionSource,
                 modifier = Modifier.fillMaxWidth()
             )
+
             OutlinedTextField(
                 value = harga,
                 onValueChange = { harga = it.filter { ch -> ch.isDigit() } },
@@ -140,7 +227,7 @@ fun FormHewanScreen(
                 onClick = {
                     val req = HewanRequest(
                         nama = nama.trim(),
-                        jenis = jenis.trim(),
+                        jenis = finalJenis,
                         tanggalLahir = tanggalLahir.trim().ifBlank { null },
                         harga = harga.toIntOrNull() ?: 0,
                         status = status
@@ -151,13 +238,14 @@ fun FormHewanScreen(
                         hewanViewModel.updateHewan(hewanId, req, onSuccess = onBack)
                     }
                 },
-                enabled = !state.isLoading && nama.isNotBlank() && jenis.isNotBlank() && harga.isNotBlank(),
+                enabled = !state.isLoading && nama.isNotBlank() && finalJenis.isNotBlank() && harga.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(if (hewanId == null) R.string.btn_save else R.string.btn_update))
             }
         }
     }
+
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
