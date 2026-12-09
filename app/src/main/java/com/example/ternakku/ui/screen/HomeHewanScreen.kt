@@ -6,7 +6,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.ternakku.R
-import com.example.ternakku.data.model.Hewan
 import com.example.ternakku.ui.theme.*
 import com.example.ternakku.ui.viewmodel.HewanViewModel
 
@@ -22,12 +24,11 @@ import com.example.ternakku.ui.viewmodel.HewanViewModel
 @Composable
 fun HomeHewanScreen(
     hewanViewModel: HewanViewModel,
+    onDetailClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    onEditClick: (Int) -> Unit,
     onLogout: () -> Unit
 ) {
     val state by hewanViewModel.uiState.collectAsState()
-    var hewanToDelete by remember { mutableStateOf<Hewan?>(null) }
     var selectedStatus by remember { mutableStateOf("semua") }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -143,6 +144,7 @@ fun HomeHewanScreen(
                         val isTersedia = hewan.status == "tersedia"
 
                         Card(
+                            onClick = { onDetailClick(hewan.id) },
                             shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner)),
                             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_card)),
                             modifier = Modifier.fillMaxWidth()
@@ -165,28 +167,20 @@ fun HomeHewanScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Surface(
-                                        color = if (isTersedia) StatusAvailableBg else StatusSoldBg,
-                                        shape = RoundedCornerShape(50)
-                                    ) {
-                                        Text(
-                                            text = hewan.status.replaceFirstChar { it.uppercase() },
-                                            color = if (isTersedia) StatusAvailableText else StatusSoldText,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            modifier = Modifier.padding(
-                                                horizontal = dimensionResource(R.dimen.pill_horizontal),
-                                                vertical = dimensionResource(R.dimen.padding_tiny)
-                                            )
-                                        )
-                                    }
                                 }
-                                Row {
-                                    IconButton(onClick = { onEditClick(hewan.id) }) {
-                                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_edit))
-                                    }
-                                    IconButton(onClick = { hewanToDelete = hewan }) {
-                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete))
-                                    }
+                                Surface(
+                                    color = if (isTersedia) StatusAvailableBg else StatusSoldBg,
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = hewan.status.replaceFirstChar { it.uppercase() },
+                                        color = if (isTersedia) StatusAvailableText else StatusSoldText,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        modifier = Modifier.padding(
+                                            horizontal = dimensionResource(R.dimen.pill_horizontal),
+                                            vertical = dimensionResource(R.dimen.padding_tiny)
+                                        )
+                                    )
                                 }
                             }
                         }
@@ -194,24 +188,5 @@ fun HomeHewanScreen(
                 }
             }
         }
-    }
-
-    hewanToDelete?.let { hewan ->
-        AlertDialog(
-            onDismissRequest = { hewanToDelete = null },
-            title = { Text(stringResource(R.string.dialog_delete_title)) },
-            text = { Text(stringResource(R.string.dialog_delete_confirm, hewan.nama)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    hewanViewModel.deleteHewan(hewan.id)
-                    hewanToDelete = null
-                }) { Text(stringResource(R.string.btn_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { hewanToDelete = null }) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
-            }
-        )
     }
 }
