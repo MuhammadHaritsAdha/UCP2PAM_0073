@@ -39,4 +39,5 @@
     <string name="filter_terjual">Terjual (%1$d)</string>
     <string name="cd_refresh">Refresh</string>
     <string name="cd_toggle_password">Lihat Password</string>
+    <string name="title_detail_hewan">Detail Hewan</string>
 </resources>
